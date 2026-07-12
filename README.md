@@ -12,6 +12,12 @@ Users can join rooms using simple alphanumeric codes, and all drawing actions an
 
 ---
 
+## Live Link
+
+https://sync-board-vert-xi.vercel.app/
+
+---
+
 ## 🛠️ Tech Stack
 
 | Layer                   | Technology           |
