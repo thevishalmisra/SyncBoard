@@ -8,8 +8,8 @@ import ConnectionDB from "./db/db.js";
 import mainRoute from "./routes/main.routes.js";
 import {socketHandlers} from "./socket/socketHandlers.js";
 
-ConnectionDB();
 dotenv.config();
+await ConnectionDB();
 
 const app = express();
 const server = http.createServer(app);
@@ -38,6 +38,7 @@ app.get("/", (req, res) => {
 socketHandlers(io);
 
 // Start server
-server.listen(process.env.PORT, () => {
-  console.log(`server is running at ${process.env.PORT}`);
+const port = process.env.PORT || 8000;
+server.listen(port, () => {
+  console.log(`server is running at ${port}`);
 });

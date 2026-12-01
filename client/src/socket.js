@@ -1,12 +1,6 @@
 import { io } from 'socket.io-client';
+import { backendUrl } from './boardService.js';
 
-let socket;
-
-export const getSocket = () => {
-  if (!socket) {
-    socket = io(import.meta.env.VITE_BACKEND_URL, {
-      transports: ['websocket'],
-    });
-  }
-  return socket;
-};
+export const getSocket = () => io(backendUrl || undefined, {
+  autoConnect: false,
+});

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/room/:key", "destination": "/index.html" },
+    { "source": "/view/:key", "destination": "/index.html" }
+  ]
+}

@@ -32,11 +32,21 @@ https://sync-board-vert-xi.vercel.app/
 
 ## ✨ Features
 
+### Shared boards
+
+- Create a board in one click, then share its edit link or a separate view-only link. A 6–8 character room code also grants edit access, so share it only with editors.
+- Boards save completed marks to MongoDB and reload them when participants join or reconnect. The connection status is visible while the board reloads.
+- Use pencil, eraser, arrows, rectangles, text, sticky notes, or Pan with mouse, touch, and pen. Undo removes your latest mark. Clearing affects everyone and requires confirmation.
+- Add a tutoring, brainstorm, or flowchart template to the canvas, or export the saved board as a PNG. Each board supports up to 500 marks.
+- To enable adoption metrics, set `BOARD_METRICS_TOKEN` on the server and request `GET /api/v1/board-metrics` with that token as a bearer credential. The counts cover boards, boards marked by at least two distinct browser profiles, and boards opened on a later UTC date. Divide each outcome by the board count to get its rate.
+- Deploy the Socket.IO backend on a host that supports persistent WebSocket connections. Serve the frontend over HTTPS and route direct `/room/*` and `/view/*` requests to the frontend entry page.
+
 ### 🏠 Room Management
 
 * Join a room using a 6–8 character alphanumeric code.
 * No login or registration required.
-* Rooms are created automatically if they do not exist.
+* Use **New board** to create a room. Joining requires an existing room code or a valid invite link.
+* Enter a display name to appear in the participant list and on live cursors.
 
 ### ✏️ Drawing Features
 
@@ -141,6 +151,8 @@ Create a `.env` file inside the `client/` directory:
 ```env
 VITE_BACKEND_URL=http://localhost:8000
 ```
+
+During Vite development, API and Socket.IO requests are proxied to this backend. If the variable is omitted, the proxy uses `http://127.0.0.1:8000`. Restart Vite after changing the backend URL.
 
 Start the frontend:
 

@@ -18,6 +18,12 @@ const DrawingCommandSchema = new mongoose.Schema({
 
 
 const RoomSchema=new mongoose.Schema({
+    viewKey: { type: String, unique: true, sparse: true },
+    marks: { type: [mongoose.Schema.Types.Mixed], default: [] },
+    revision: { type: Number, default: 0 },
+    firstEditor: String,
+    collaborative: { type: Boolean, default: false },
+    reopened: { type: Boolean, default: false },
     roomId:{
         required:true,
         type:String,
