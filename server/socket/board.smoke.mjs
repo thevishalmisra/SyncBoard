@@ -71,14 +71,18 @@ try {
   const note = (await Room.findOne({ roomId })).marks.find(item => item.tool === "note");
   const edited = new Promise(resolve => viewer.once("board-state", resolve));
   const edit = await guest.timeout(3000).emitWithAck("board-change", {
-    action: "edit-note", marks: [{ ...note, text: "Updated\nMultiline note" }],
-    originalText: note.text, originalColor: note.color,
+    action: "edit-note", marks: [{ ...note, text: "Updated\nMultiline note", points: [[124, 76]], noteSize: 130 }],
+    originalText: note.text, originalColor: note.color, originalPoint: note.points[0], originalSize: 100,
   });
   assert.equal(edit.marks.find(item => item.id === note.id).text, "Updated\nMultiline note");
-  assert.equal((await edited).marks.find(item => item.id === note.id).text, "Updated\nMultiline note");
+  const sharedNote = (await edited).marks.find(item => item.id === note.id);
+  assert.equal(sharedNote.text, "Updated\nMultiline note");
+  assert.deepEqual(sharedNote.points, [[124, 76]]);
+  assert.equal(sharedNote.noteSize, 130);
   editor.disconnect();
   const [returning, restored] = await open(roomId, editorId);
   assert.equal(restored.marks.length, 3);
+  assert.equal(restored.marks.find(item => item.id === note.id).noteSize, 130);
   const undone = await change(returning, "undo");
   assert.equal(undone.marks.length, 2);
   assert.ok(undone.marks.every(item => item.id !== saved.id));

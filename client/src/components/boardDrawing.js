@@ -47,9 +47,11 @@ export function noteLayout(ctx, mark) {
   ctx.font = "18px system-ui";
   const lines = wrapText(ctx, mark.text, 206);
   ctx.restore();
-  const width = 230;
-  const height = Math.max(122, lines.length * 23 + 28);
-  return { lines, width, height, x: Math.min(mark.points[0][0], WIDTH - width),
+  const baseHeight = Math.max(122, lines.length * 23 + 28);
+  const scale = Math.min((mark.noteSize ?? 100) / 100, HEIGHT / baseHeight);
+  const width = 230 * scale;
+  const height = baseHeight * scale;
+  return { lines, width, height, scale, x: Math.min(mark.points[0][0], WIDTH - width),
     y: Math.max(0, Math.min(mark.points[0][1], HEIGHT - height)) };
 }
 
@@ -73,7 +75,9 @@ export function paint(ctx, mark) {
       ctx.lineWidth = 1;
       ctx.strokeRect(note.x + .5, note.y + .5, note.width - 1, note.height - 1);
       ctx.fillStyle = "#172640";
-      note.lines.forEach((line, row) => ctx.fillText(line, note.x + 12, note.y + 27 + row * 23));
+      ctx.translate(note.x, note.y);
+      ctx.scale(note.scale, note.scale);
+      note.lines.forEach((line, row) => ctx.fillText(line, 12, 27 + row * 23));
     } else {
       const left = Math.min(x, WIDTH - 440);
       const lines = wrapText(ctx, text, 440);

@@ -10,6 +10,8 @@ function validMark(mark) {
   return mark && typeof mark.id === "string" && uuid.test(mark.id) && tools.has(mark.tool)
     && typeof mark.color === "string" && /^#[a-f0-9]{6}$/i.test(mark.color)
     && Number.isInteger(mark.width) && mark.width >= 1 && mark.width <= 32
+    && (mark.noteSize === undefined || (mark.tool === "note" && Number.isInteger(mark.noteSize)
+      && mark.noteSize >= 70 && mark.noteSize <= 160))
     && typeof mark.text === "string" && mark.text.length <= 320 && mark.text.split(/\r?\n/).length <= 10
     && Array.isArray(mark.points) && mark.points.length > 0 && mark.points.length <= 500
     && mark.points.every(point => Array.isArray(point) && point.length === 2
@@ -94,10 +96,10 @@ export function socketHandlers(io) {
         if (action === "add") {
           const ids = new Set(room.marks.map(mark => mark.id));
           const additions = [];
-          for (const { id, tool, color, width, text, points } of incoming) {
+          for (const { id, tool, color, width, text, points, noteSize } of incoming) {
             if (ids.has(id)) continue;
             ids.add(id);
-            additions.push({ id, tool, color, width, text, points, owner: visitor });
+            additions.push({ id, tool, color, width, text, points, ...(noteSize === undefined ? {} : { noteSize }), owner: visitor });
           }
           if (!additions.length) return ack(snapshot(room));
           if (room.marks.length + additions.length > 500) return ack({ error: "Board is full. Export it before clearing or start a new board." });
@@ -109,10 +111,14 @@ export function socketHandlers(io) {
           if (!validMark(edit) || edit.tool !== "note" || !edit.text.trim()) return ack({ error: "Enter some note text." });
           const index = room.marks.findIndex(mark => mark.id === edit.id && mark.tool === "note");
           if (index < 0) return ack({ error: "This note was removed. Close the editor and try another note." });
-          if (room.marks[index].text !== data.originalText || room.marks[index].color !== data.originalColor) {
+          const current = room.marks[index];
+          if (current.text !== data.originalText || current.color !== data.originalColor
+            || current.points[0][0] !== data.originalPoint?.[0] || current.points[0][1] !== data.originalPoint?.[1]
+            || (current.noteSize ?? 100) !== data.originalSize) {
             return ack({ error: "Someone updated this note. Close the editor and reopen it to see their changes." });
           }
-          room.marks.set(index, { ...room.marks[index], text: edit.text, color: edit.color });
+          room.marks.set(index, { ...current, text: edit.text, color: edit.color,
+            points: [edit.points[0]], noteSize: edit.noteSize ?? 100 });
         } else if (action === "undo") {
           const index = room.marks.findLastIndex(mark => mark.owner === visitor);
           if (index === -1) return ack(snapshot(room));
